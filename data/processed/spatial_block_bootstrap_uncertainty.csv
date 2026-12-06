@@ -1,0 +1,4 @@
+Area,Original capture rate,Bootstrap lower 95%,Bootstrap upper 95%
+5%,0.8,0.5625,0.9285714285714286
+10%,0.84,0.5625,0.9696969696969697
+20%,0.92,0.75,1.0

@@ -1,0 +1,4 @@
+area_percent,cells_selected,known_positives_captured,capture_rate_percent,precision_percent
+5,9586,20,80.0,0.2086
+10,19172,21,84.0,0.1095
+20,38344,23,92.0,0.06

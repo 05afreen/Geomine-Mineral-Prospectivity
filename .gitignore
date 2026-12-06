@@ -1,0 +1,34 @@
+﻿.venv/
+venv/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+.pytest_cache/
+.ipynb_checkpoints/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Large raw geospatial datasets
+/data/raw/
+
+# Local backup files
+/frontend/index_backup.html
+
+# Backup and temporary diagnostic scripts
+*_backup.py
+check_*.py
+diagnose_*.py
+inspect_*.py
+test_*.py
+# Old duplicate report file
+REPORT .md
+
+# Temporary report-generation files
+REPORT_preview.html
+create_report_html.py
+
+# Temporary notebook backups
+notebooks/*_backup.ipynb

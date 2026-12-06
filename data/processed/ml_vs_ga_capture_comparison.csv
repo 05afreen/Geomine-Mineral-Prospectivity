@@ -1,0 +1,10 @@
+method,area_percent,cells_selected,positive_cells_captured,capture_rate_percent
+Random Forest,5,9586,20,80.0
+Random Forest,10,19172,21,84.0
+Random Forest,20,38344,23,92.0
+GA IOCG_Final,5,9586,12,48.0
+GA IOCG_Final,10,19172,14,56.00000000000001
+GA IOCG_Final,20,38344,20,80.0
+GA IOCG_C,5,9586,9,36.0
+GA IOCG_C,10,19172,9,36.0
+GA IOCG_C,20,38344,10,40.0

@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GeoMine | Mineral Prospectivity</title>
+
+    <!-- Leaflet map library -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f6f8;
+            color: #1e293b;
+        }
+
+        header {
+            background: #102a43;
+            color: white;
+            padding: 24px 6%;
+        }
+
+        header h1 {
+            font-size: 27px;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            color: #cbd5e1;
+            font-size: 14px;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .status,
+        .panel,
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .status {
+            padding: 16px 20px;
+            margin-bottom: 22px;
+            border-left: 5px solid #0d9488;
+        }
+
+        .status span {
+            font-weight: bold;
+            color: #0d9488;
+        }
+
+        .panel {
+            padding: 24px;
+            margin-bottom: 22px;
+        }
+
+        .panel h2 {
+            font-size: 20px;
+            margin-bottom: 12px;
+        }
+
+        .description {
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 18px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .stat-card {
+            padding: 20px;
+        }
+
+        .stat-card p {
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .stat-card h3 {
+            font-size: 25px;
+            color: #102a43;
+        }
+
+        #map {
+            width: 100%;
+            height: 520px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            z-index: 1;
+        }
+
+        .map-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin-top: 16px;
+            font-size: 13px;
+            color: #475569;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .target-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+            font-size: 13px;
+        }
+
+        .target-table th,
+        .target-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+        }
+
+        .target-table th {
+            background: #f8fafc;
+            color: #475569;
+        }
+
+        .target-table tr:hover {
+            background: #f8fafc;
+        }
+
+        #featureGrid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 14px;
+        }
+
+        .feature {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .feature label {
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .feature input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+        }
+
+        button {
+            border: none;
+            border-radius: 7px;
+            padding: 12px 20px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 12px 8px 0 0;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .primary {
+            background: #0d9488;
+            color: white;
+        }
+
+        .secondary {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        #result {
+            display: none;
+            margin-top: 20px;
+            padding: 18px;
+            background: #ecfdf5;
+            border-radius: 8px;
+            border: 1px solid #a7f3d0;
+        }
+
+        #result h3 {
+            color: #065f46;
+            margin-bottom: 12px;
+        }
+
+        #score {
+            font-size: 30px;
+            font-weight: bold;
+            color: #047857;
+            margin: 10px 0;
+        }
+
+        #message,
+        #mapMessage {
+            margin-top: 14px;
+            color: #b91c1c;
+            font-size: 14px;
+        }
+
+        .note {
+            background: #fff7ed;
+            border-left: 4px solid #f59e0b;
+            padding: 13px;
+            color: #7c2d12;
+            font-size: 13px;
+            line-height: 1.5;
+            margin-top: 15px;
+            border-radius: 5px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            #map {
+                height: 400px;
+            }
+
+            .panel {
+                padding: 17px;
+            }
+
+            .target-table {
+                font-size: 11px;
+            }
+
+            .target-table th,
+            .target-table td {
+                padding: 8px 5px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>GeoMine</h1>
+        <p>AI/ML-Based IOCG Mineral Prospectivity Analysis</p>
+    </header>
+
+    <main>
+
+        <section class="status">
+            API Status: <span id="apiStatus">Checking...</span>
+        </section>
+
+        <!-- Summary statistics -->
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <p>Total covered grid cells</p>
+                <h3 id="totalCells">--</h3>
+            </div>
+
+            <div class="stat-card">
+                <p>Known positive cells</p>
+                <h3 id="positiveCells">--</h3>
+            </div>
+
+            <div class="stat-card">
+                <p>Cells displayed on map</p>
+                <h3 id="displayedCells">--</h3>
+            </div>
+
+        </section>
+
+        <!-- Prospectivity map -->
+        <section class="panel">
+
+            <h2>IOCG Mineral Prospectivity Map</h2>
+
+            <p class="description">
+                Spatial distribution of Random Forest out-of-fold
+                prospectivity scores across the covered 2 km grid.
+                Select a cell to inspect its score and location.
+            </p>
+
+            <div id="map"></div>
+
+            <div class="map-legend">
+
+                <div class="legend-item">
+                    <span class="legend-dot" style="background:#dc2626;"></span>
+                    Known positive cell
+                </div>
+
+                <div class="legend-item">
+                    <span class="legend-dot" style="background:#166534;"></span>
+                    High model score
+                </div>
+
+                <div class="legend-item">
+                    <span class="legend-dot" style="background:#eab308;"></span>
+                    Medium model score
+                </div>
+
+                <div class="legend-item">
+                    <span class="legend-dot" style="background:#2563eb;"></span>
+                    Lower model score
+                </div>
+
+            </div>
+
+            <p id="mapMessage"></p>
+
+            <div class="note">
+                Map scores are spatial out-of-fold predictions from
+                50 km block validation. Known positive cells represent
+                recorded IOCG deposits. Unlabelled cells are not confirmed
+                barren locations. The map displays a selected subset of
+                grid cells for visualisation, not the entire grid.
+            </div>
+
+        </section>
+
+        <!-- Top target locations -->
+        <section class="panel">
+
+            <h2>Highest-Ranked Target Cells</h2>
+
+            <p class="description">
+                Grid cells ranked by their spatial out-of-fold
+                Random Forest score. These are exploration targets,
+                not confirmed mineral deposits.
+            </p>
+
+            <div style="overflow-x:auto;">
+                <table class="target-table">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Cell ID</th>
+                            <th>Longitude</th>
+                            <th>Latitude</th>
+                            <th>OOF Score</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="targetTableBody">
+                        <tr>
+                            <td colspan="5">Loading target cells...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <!-- Interactive prediction form -->
+        <section class="panel">
+
+            <h2>Mineral Prospectivity Prediction</h2>
+
+            <p class="description">
+                Enter the 31 geological raster feature values for
+                a grid cell. The final Random Forest model will
+                generate a prospectivity score.
+            </p>
+
+            <div id="featureGrid">
+                Loading geological features...
+            </div>
+
+            <button class="primary" onclick="predictProspectivity()">
+                Run Prediction
+            </button>
+
+            <button class="secondary" onclick="resetFeatures()">
+                Reset Values
+            </button>
+
+            <div id="message"></div>
+
+            <div id="result">
+
+                <h3>Prediction Result</h3>
+
+                <div id="score"></div>
+
+                <p id="predictionClass"></p>
+                <p id="modelDetails"></p>
+
+            </div>
+
+            <div class="note">
+                This manual prediction uses the final model trained on
+                the available positive and sampled unlabelled cells.
+                It is a separate interactive prediction from the
+                spatial out-of-fold scores displayed on the map.
+                The score is not a calibrated probability.
+            </div>
+
+        </section>
+
+
+        <!-- AI Geological Analyst -->
+        <section class="panel">
+
+            <h2>AI Geological Analyst</h2>
+
+            <p class="description">
+                Ask questions about IOCG prospectivity, exploration targets,
+                model predictions, geological evidence and validation results.
+            </p>
+
+            <textarea id="analystQuestion" rows="4"
+                placeholder="Example: What are the highest-ranked exploration targets and why?" style="width:100%; padding:12px; border:1px solid #cbd5e1;
+        border-radius:7px; font-family:Arial; font-size:14px;"></textarea>
+
+            <button class="primary" onclick="askAIAnalyst()">
+                Ask AI Analyst
+            </button>
+
+            <div id="analystStatus"></div>
+
+            <div id="analystResult" style="display:none; margin-top:18px; padding:18px;
+         background:#f8fafc; border-radius:8px;
+         border:1px solid #cbd5e1; line-height:1.6;
+         white-space:pre-wrap;">
+            </div>
+
+        </section>
+
+        <!-- Model information -->
+        <section class="panel">
+
+            <h2>About This Model</h2>
+
+            <p class="description">
+                This prototype uses a Random Forest classifier
+                trained using geological evidence layers for
+                Iron Oxide Copper-Gold (IOCG) mineral prospectivity.
+
+                The analysis uses a 2 km grid and 50 km spatial
+                validation blocks. The model uses positive-unlabelled
+                learning logic: known IOCG deposits are positive
+                examples, while other covered grid cells are unlabelled.
+            </p>
+
+        </section>
+
+    </main>
+
+    <footer>
+        GeoMine Mineral Prospectivity Prototype<br>
+        Contains data from Geoscience Australia, licensed under CC BY 4.0.
+    </footer>
+
+    <!-- Leaflet JavaScript -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+
+        const API_URL = "http://127.0.0.1:8000";
+
+        let featureNames = [];
+        let map;
+        let mapLayer;
+
+        // -----------------------------------------
+        // 1. Initialise map
+        // -----------------------------------------
+
+        function initialiseMap() {
+
+            map = L.map("map").setView([-19.5, 136.5], 6);
+
+            L.tileLayer(
+                "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+                {
+                    attribution: "Tiles &copy; Esri",
+                    maxZoom: 19
+                }
+            ).addTo(map);
+
+            mapLayer = L.layerGroup().addTo(map);
+        }
+
+
+        // -----------------------------------------
+        // 2. Colour based on model score
+        // -----------------------------------------
+
+        function getScoreColor(score) {
+
+            if (score >= 0.75) {
+                return "#166534";
+            }
+
+            if (score >= 0.40) {
+                return "#eab308";
+            }
+
+            return "#2563eb";
+        }
+
+
+
+        // -----------------------------------------
+        // Show cell-level geological explanation
+        // -----------------------------------------
+
+        async function showCellExplanation(marker, cell) {
+            const latitude = Number(cell.latitude);
+            const longitude = Number(cell.longitude);
+
+            marker.bindPopup("Loading geological explanation...");
+            marker.openPopup();
+
+            try {
+                const params = new URLSearchParams({
+                    lat: latitude,
+                    lon: longitude
+                });
+
+                const response = await fetch(
+                    `${API_URL}/explain?${params.toString()}`
+                );
+
+                if (!response.ok) {
+                    throw new Error("Unable to load cell explanation.");
+                }
+
+                const data = await response.json();
+
+                let html = `
+            <div style="min-width:250px; max-width:320px;">
+                <h3>Cell Explanation</h3>
+                <p><strong>Cell:</strong> ${data.cell_id}</p>
+                <p><strong>Prospectivity:</strong>
+                    ${Number(data.prospectivity_score).toFixed(6)}
+                </p>
+                <hr>
+                <h4>Geological Component Contributions</h4>
+        `;
+
+                if (data.component_contributions) {
+                    for (const [name, details] of Object.entries(
+                        data.component_contributions
+                    )) {
+                        html += `
+                    <p>
+                        <strong>${name}:</strong>
+                        ${Number(details.shap_contribution).toFixed(6)}
+                        <br>
+                        <small>${details.direction}</small>
+                    </p>
+                `;
+                    }
+                } else {
+                    html += "<p>No stored SHAP explanation is available for this cell.</p>";
+                }
+
+                html += "<hr><h4>Top Contributing Features</h4>";
+
+                if (data.top_feature_contributions?.length) {
+                    data.top_feature_contributions.forEach(item => {
+                        html += `
+                    <p>
+                        <strong>${item.feature}</strong><br>
+                        SHAP: ${Number(item.shap_contribution).toFixed(6)}
+                        <br>
+                        ${item.direction}
+                    </p>
+                `;
+                    });
+                } else {
+                    html += "<p>No feature-level explanation available.</p>";
+                }
+
+                html += `
+            <hr>
+            <small>
+                SHAP contributions explain model behaviour,
+                not geological causation.
+            </small>
+            </div>
+        `;
+
+                marker.setPopupContent(html);
+
+            } catch (error) {
+                marker.setPopupContent(
+                    `<strong>Explanation unavailable</strong><br>${error.message}`
+                );
+
+                console.error("Cell explanation error:", error);
+            }
+        }
+
+
+        // -----------------------------------------
+        // 3. Load prospectivity map data
+        // -----------------------------------------
+
+        async function loadMapData() {
+
+            const message = document.getElementById("mapMessage");
+
+            try {
+
+                message.textContent = "Loading map data...";
+
+                const response = await fetch(`${API_URL}/map-data`);
+
+                if (!response.ok) {
+                    throw new Error("Unable to retrieve map data.");
+                }
+
+                const data = await response.json();
+
+                document.getElementById("totalCells").textContent =
+                    Number(data.total_grid_cells).toLocaleString();
+
+                document.getElementById("positiveCells").textContent =
+                    Number(data.known_positive_cells).toLocaleString();
+
+                document.getElementById("displayedCells").textContent =
+                    Number(data.displayed_cells).toLocaleString();
+
+                mapLayer.clearLayers();
+
+                const bounds = [];
+
+                data.cells.forEach(cell => {
+
+                    const latitude = Number(cell.latitude);
+                    const longitude = Number(cell.longitude);
+                    const score = Number(cell.oof_score);
+
+                    if (
+                        !Number.isFinite(latitude) ||
+                        !Number.isFinite(longitude) ||
+                        !Number.isFinite(score)
+                    ) {
+                        return;
+                    }
+
+                    const isPositive = Number(cell.is_positive) === 1;
+
+                    const marker = L.circleMarker(
+                        [latitude, longitude],
+                        {
+                            radius: isPositive ? 7 : 5,
+                            color: isPositive ? "#991b1b" : getScoreColor(score),
+                            fillColor: isPositive ? "#dc2626" : getScoreColor(score),
+                            fillOpacity: 0.75,
+                            weight: isPositive ? 2 : 1
+                        }
+                    );
+
+                    marker.bindPopup("Click to load geological explanation.");
+
+                    marker.on("click", () => {
+                        showCellExplanation(marker, cell);
+                    });
+                    marker.addTo(mapLayer);
+
+                    bounds.push([latitude, longitude]);
+
+                });
+
+                // Load the five highest-ranked exploration targets
+                const targetResponse = await fetch(`${API_URL}/targets?limit=5`);
+
+                if (!targetResponse.ok) {
+                    throw new Error("Unable to retrieve target locations.");
+                }
+
+                const targetData = await targetResponse.json();
+                const targets = targetData.targets || [];
+
+                targets.forEach((target, index) => {
+
+                    const latitude = Number(target.latitude);
+                    const longitude = Number(target.longitude);
+                    const score = Number(target.oof_score);
+
+                    if (
+                        !Number.isFinite(latitude) ||
+                        !Number.isFinite(longitude) ||
+                        !Number.isFinite(score)
+                    ) {
+                        return;
+                    }
+
+                    const targetMarker = L.circleMarker(
+                        [latitude, longitude],
+                        {
+                            radius: 10,
+                            color: "#7c3aed",
+                            fillColor: "#facc15",
+                            fillOpacity: 1,
+                            weight: 3
+                        }
+                    );
+
+                    targetMarker.bindPopup(`
+                        <strong>Exploration Target #${index + 1}</strong><br>
+                        <strong>Cell ID:</strong> ${target.cell_id}<br>
+                        <strong>Longitude:</strong> ${longitude.toFixed(5)}<br>
+                        <strong>Latitude:</strong> ${latitude.toFixed(5)}<br>
+                        <strong>OOF Score:</strong> ${score.toFixed(6)}<br>
+                        <strong>Status:</strong> Recommended exploration target
+                    `);
+
+                    targetMarker.addTo(mapLayer);
+
+                    bounds.push([latitude, longitude]);
+
+                });
+
+                if (bounds.length > 0) {
+                    map.fitBounds(bounds, {
+                        padding: [25, 25],
+                        maxZoom: 9
+                    });
+                }
+
+                message.textContent =
+                    `Successfully loaded ${bounds.length.toLocaleString()} map markers (grid cells and highlighted targets).`;
+
+            } catch (error) {
+
+                message.textContent =
+                    `Map loading failed: ${error.message}`;
+
+                console.error("Map error:", error);
+
+            }
+
+        }
+
+
+        // -----------------------------------------
+        // 4. Load highest-ranked target cells
+        // -----------------------------------------
+
+        async function loadTopTargets() {
+
+            const tableBody =
+                document.getElementById("targetTableBody");
+
+            try {
+
+                const response = await fetch(`${API_URL}/targets?limit=5`);
+
+                if (!response.ok) {
+                    throw new Error("Could not load target data.");
+                }
+
+                const data = await response.json();
+
+                const targets = data.targets || [];
+
+                tableBody.innerHTML = "";
+
+                targets.forEach(target => {
+
+                    const row = document.createElement("tr");
+
+                    const values = [
+                        target.rank,
+                        target.cell_id,
+                        Number(target.longitude).toFixed(5),
+                        Number(target.latitude).toFixed(5),
+                        Number(target.oof_score).toFixed(6)
+                    ];
+
+                    values.forEach(value => {
+
+                        const td = document.createElement("td");
+                        td.textContent = value;
+                        row.appendChild(td);
+
+                    });
+
+                    tableBody.appendChild(row);
+
+                });
+
+                if (targets.length === 0) {
+                    tableBody.innerHTML =
+                        "<tr><td colspan='5'>No target cells available.</td></tr>";
+                }
+
+            } catch (error) {
+
+                tableBody.innerHTML =
+                    "<tr><td colspan='5'>Unable to load target cells.</td></tr>";
+
+                console.error("Target loading error:", error);
+
+            }
+
+        }
+
+
+
+
+        // -----------------------------------------
+        // 5. Check API health
+        // -----------------------------------------
+
+        async function checkAPI() {
+
+            const status = document.getElementById("apiStatus");
+
+            try {
+
+                const response = await fetch(`${API_URL}/health`);
+
+                if (!response.ok) {
+                    throw new Error("API health check failed.");
+                }
+
+                status.textContent = "Connected";
+                status.style.color = "#0d9488";
+
+            } catch (error) {
+
+                status.textContent = "Not connected";
+                status.style.color = "#dc2626";
+
+                console.error(error);
+
+            }
+
+        }
+
+
+        // -----------------------------------------
+        // 6. Load geological features
+        // -----------------------------------------
+
+        async function loadFeatures() {
+
+            const container =
+                document.getElementById("featureGrid");
+
+            try {
+
+                const response = await fetch(`${API_URL}/features`);
+
+                if (!response.ok) {
+                    throw new Error("Could not load features.");
+                }
+
+                const data = await response.json();
+
+                featureNames = data.features;
+
+                container.innerHTML = "";
+
+                featureNames.forEach(feature => {
+
+                    const item = document.createElement("div");
+                    item.className = "feature";
+
+                    const label = document.createElement("label");
+                    label.textContent = feature;
+
+                    const input = document.createElement("input");
+
+                    input.type = "number";
+                    input.step = "any";
+                    input.value = "";
+                    input.placeholder = "Enter actual raster value";
+                    input.id = `feature-${feature}`;
+
+                    item.appendChild(label);
+                    item.appendChild(input);
+
+                    container.appendChild(item);
+
+                });
+
+            } catch (error) {
+
+                container.textContent =
+                    "Unable to load features. Check whether the API is running.";
+
+                console.error(error);
+
+            }
+
+        }
+
+
+        // -----------------------------------------
+        // 7. Run manual prediction
+        // -----------------------------------------
+
+        async function predictProspectivity() {
+
+            const message = document.getElementById("message");
+            const result = document.getElementById("result");
+
+            message.textContent = "";
+            result.style.display = "none";
+
+            const features = {};
+
+            for (const name of featureNames) {
+
+                const input =
+                    document.getElementById(`feature-${name}`);
+
+                const value = Number(input.value);
+
+                if (
+                    input.value.trim() === "" ||
+                    !Number.isFinite(value)
+                ) {
+
+                    message.textContent =
+                        `Please enter a valid value for ${name}.`;
+
+                    return;
+
+                }
+
+                features[name] = value;
+
+            }
+
+            try {
+
+                const response = await fetch(`${API_URL}/predict`, {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({ features })
+
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(JSON.stringify(data.detail));
+                }
+
+                document.getElementById("score").textContent =
+                    data.prospectivity_score;
+
+                document.getElementById("predictionClass").textContent =
+                    `Predicted class: ${data.predicted_class}`;
+
+                document.getElementById("modelDetails").textContent =
+                    `${data.model} | Grid: ${data.grid_resolution} | CRS: ${data.crs}`;
+
+                result.style.display = "block";
+
+            } catch (error) {
+
+                message.textContent =
+                    `Prediction failed: ${error.message}`;
+
+                console.error(error);
+
+            }
+
+        }
+
+
+        // -----------------------------------------
+        // 8. Reset prediction form
+        // -----------------------------------------
+
+        function resetFeatures() {
+
+            featureNames.forEach(name => {
+
+                const input =
+                    document.getElementById(`feature-${name}`);
+
+                if (input) {
+                    input.value = "";
+                }
+
+            });
+
+            document.getElementById("result").style.display = "none";
+            document.getElementById("message").textContent = "";
+
+        }
+
+
+        // -----------------------------------------
+        // 9. AI Geological Analyst
+        // -----------------------------------------
+
+        async function askAIAnalyst() {
+
+            const questionInput =
+                document.getElementById("analystQuestion");
+
+            const status =
+                document.getElementById("analystStatus");
+
+            const result =
+                document.getElementById("analystResult");
+
+            const question = questionInput.value.trim();
+
+            if (!question) {
+                status.textContent = "Please enter a question.";
+                return;
+            }
+
+            status.textContent = "AI Analyst is thinking...";
+            result.style.display = "none";
+
+            try {
+
+                const response = await fetch(`${API_URL}/ask`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ question })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        typeof data.detail === "string"
+                            ? data.detail
+                            : JSON.stringify(data.detail)
+                    );
+                }
+
+                const answer =
+                    data.answer ??
+                    data.response ??
+                    data.message ??
+                    JSON.stringify(data, null, 2);
+
+                const answerText =
+                    typeof answer === "string"
+                        ? answer
+                        : JSON.stringify(answer, null, 2);
+
+                const sources = Array.isArray(data.sources)
+                    ? data.sources.join(", ")
+                    : "Not specified";
+
+                const groundedStatus = data.grounded === true
+                    ? "Yes"
+                    : "No / Not verified";
+
+                result.textContent =
+                    `${answerText}\n\nSources: ${sources}\nGrounded: ${groundedStatus}`;
+
+                result.style.display = "block";
+
+                status.textContent = data.grounded === true
+                    ? "Grounded answer generated successfully."
+                    : "Response generated — requested information may be unavailable or unverified.";
+
+            } catch (error) {
+
+                status.textContent =
+                    `AI Analyst error: ${error.message}`;
+
+                console.error("AI Analyst error:", error);
+
+            }
+        }
+
+
+        // -----------------------------------------
+        // 9. Start application
+        // -----------------------------------------
+
+        initialiseMap();
+
+        checkAPI();
+        loadFeatures();
+        loadMapData();
+        loadTopTargets();
+
+    </script>
+
+</body>
+
+</html>

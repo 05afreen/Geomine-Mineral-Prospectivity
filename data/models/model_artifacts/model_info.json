@@ -1,0 +1,15 @@
+{
+    "model": "RandomForestClassifier",
+    "n_estimators": 300,
+    "max_depth": 8,
+    "min_samples_leaf": 2,
+    "max_features": "sqrt",
+    "class_weight": "balanced_subsample",
+    "random_state": 2026,
+    "training_positive_cells": 25,
+    "training_sampled_unlabelled_cells": 125,
+    "feature_count": 31,
+    "grid_resolution": "2 km",
+    "crs": "EPSG:3577",
+    "note": "Descriptive model trained on all known positive cells and a sampled subset of unlabelled cells. Its output is a model score, not a calibrated probability."
+}

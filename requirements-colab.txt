@@ -1,0 +1,14 @@
+﻿# Colab modelling and geospatial analysis environment
+pandas
+numpy
+scikit-learn
+geopandas
+rasterio
+pyogrio
+shapely
+pyproj
+openpyxl
+matplotlib
+jupyter
+shap
+joblib
