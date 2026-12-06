@@ -1,6 +1,6 @@
-﻿# GeoMine â€“ Mineral Prospectivity Mapping
+﻿# GeoMine - Mineral Prospectivity Mapping
 
-## Ecomine Take-Home Assignment â€“ AI/ML Track
+## Ecomine Take-Home Assignment - AI/ML Track
 
 ## 1. Project Overview
 
